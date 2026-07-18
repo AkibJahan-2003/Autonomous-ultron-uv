@@ -1,34 +1,21 @@
 # Safety and Limitations
 
-## Prototype Status
+## Research status
 
-Ultron UV is an engineering research prototype. It has not been represented here as a certified medical device, sterilization system, or production-ready hospital robot.
+Ultron UV is a research prototype. It is not a certified medical device, a validated disinfection product, or a production-ready hospital system.
 
-## UV-C Hazard
+## UV-C safety
 
-UV-C radiation may cause eye and skin injury and may degrade materials. UV-C operation requires controlled access, interlocks, validated human detection, emergency shutdown, exposure measurement, and qualified review.
+UV-C radiation can injure eyes and skin. Any UV-C test requires qualified supervision, physical interlocks, human-presence detection, emergency shutdown, controlled access, and institutional approval.
 
-This public repository must not contain instructions that encourage unqualified users to build or activate a hazardous UV-C source.
+## Mobile-robot safety
 
-## Mobile-Robot Hazard
+Public documentation describes high-level safeguards such as command timeouts, heartbeat monitoring, emergency stop, local safety arbitration, and network-loss shutdown. Exact restricted calibration values are not published.
 
-A mobile robot can collide, tip, trap cables, damage equipment, or injure people. Testing should begin:
+## Known limitations
 
-- With wheels raised or motors disconnected
-- At low speed
-- In a clear non-clinical area
-- With a physical emergency stop
-- With a trained observer
-- Without UV-C activation
-
-## Network Limitations
-
-Remote planning and supervision introduce delay and failure modes. The final motor command must be bounded by onboard safety logic. Network reconnection must not automatically resume hazardous motion.
-
-## Perception Limitations
-
-LiDAR and depth sensors can miss transparent, reflective, dark, narrow, low, or dynamically moving obstacles. Sensor redundancy does not replace physical testing and conservative operating limits.
-
-## Clinical and Disinfection Limitations
-
-The project documents a proposed infection-control support platform. Disinfection effectiveness depends on wavelength, irradiance, distance, exposure time, shadowing, airflow, surface properties, organism, and environmental conditions. These must be validated independently before clinical use.
+- Robot-to-robot dispatch is not publicly validated.
+- AI risk scoring is a roadmap capability.
+- Hospital deployment and clinical efficacy testing have not been completed.
+- Public installation material does not include private deployment configuration.
+- Performance metrics must be added only after repeatable tests.

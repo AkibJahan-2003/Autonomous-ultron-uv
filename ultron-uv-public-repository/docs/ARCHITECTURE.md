@@ -1,66 +1,36 @@
 # Public System Architecture
 
-## Design Objective
+## Scope
 
-The architecture keeps hardware interaction and final safety enforcement on the robot while moving computationally expensive navigation and visualization workloads to a remote workstation.
+This document explains the public-safe architecture of the Ultron UV research platform. Deployment credentials, exact private network endpoints, restricted calibration values, and proprietary implementation details are intentionally excluded.
 
-## Edge Layer
+## Compute split
 
-The edge layer is responsible for:
+### Edge layer
 
-- Sensor acquisition
-- Serial communication with the embedded controller
-- Motor-command forwarding
-- Local safety arbitration
-- Command and sensor timeout handling
-- Heartbeat generation
-- Device-level logging
+The on-robot edge layer is responsible for sensor acquisition, serial communication, local command filtering, watchdog monitoring, and motor-control interfacing. Safety-relevant decisions are kept close to the physical platform so that a remote-compute or network failure does not remove the final stop authority.
 
-Typical public modules include:
+### Remote layer
+
+The remote layer handles computationally heavier functions such as SLAM, localization, navigation planning, RViz visualization, and supervisory telemetry.
+
+## Public data flow
 
 ```text
-lidar_driver
-kinect_or_depth_driver
-depth_to_scan
-serial_bridge
-safety_gate
-static_tf_publishers
+Sensors -> Drivers -> Safety monitor -> State estimation
+        -> SLAM / Nav2 -> Safe command -> Embedded control -> Motors
 ```
 
-## Embedded Layer
+## Diagrams
 
-The embedded controller is responsible for:
+![ROS 2 node communication](assets/ros2-node-communication.png)
 
-- Motor PWM and direction control
-- Encoder counting
-- IMU and analog monitoring
-- Hardware watchdog behavior
-- Emergency-stop handling
-- Low-level fault states
+![Two-layer architecture](assets/two-layer-architecture.jpg)
 
-The public repository should expose interfaces and test doubles before releasing deployment-specific firmware.
+## Information intentionally withheld
 
-## Remote Compute Layer
-
-The remote layer is responsible for:
-
-- Mapping and localization
-- Path planning and local control
-- Sensor fusion
-- Visualization
-- Supervisory commands
-- Telemetry review
-
-## Network Layer
-
-ROS 2 messages are routed through Zenoh over an encrypted private network. Public examples must use placeholders such as:
-
-```text
-tcp/YOUR_VPN_IP:YOUR_ZENOH_PORT
-```
-
-Never publish real peer addresses, account identifiers, or access-control configuration.
-
-## Safety Boundary
-
-The final motor command must pass through an onboard safety gate. Loss of network, stale command data, sensor failure, emergency stop, or embedded fault should result in a safe stop. Exact deployment thresholds and calibration values belong in private configuration unless intentionally approved for release.
+- Real VPN or Zenoh addresses
+- Device credentials and certificates
+- Restricted safety calibration values
+- Facility maps and deployment routes
+- Private source modules and proprietary control logic

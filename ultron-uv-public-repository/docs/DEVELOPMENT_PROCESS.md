@@ -1,67 +1,33 @@
-# Development Process and Engineering Challenges
+# Development Process
 
-## 1. Requirements and Hazard Framing
+## 1. Problem framing
 
-The project began by defining an indoor hospital-support use case, the need for autonomous navigation, and the hazards created by mobile machinery and UV-C radiation.
+The team defined a healthcare-support use case focused on reducing repeated human exposure during environmental disinfection work.
 
-## 2. Mobile Base and Embedded Control
+## 2. Hardware prototyping
 
-A differential-drive base was assembled with motor drivers, wheel encoders, an IMU, battery/current monitoring, and an Arduino-based control loop.
+A differential-drive mobile base and earlier UV-C hardware platforms were assembled and tested separately.
 
-### Challenge: Reliable low-level timing
+## 3. Embedded control
 
-**Issue:** Encoder interrupts, motor PWM, serial parsing, and emergency-stop behavior compete for limited embedded resources.
+Motor control, encoder feedback, watchdog behavior, emergency-stop handling, current monitoring, and battery monitoring were organized around an embedded controller.
 
-**Response:** The firmware architecture separated interrupt-driven events from slower supervisory logic and added watchdog and fault-state handling.
+## 4. ROS 2 integration
 
-## 3. Sensor Integration
+Sensor drivers, serial bridging, state estimation, safety gating, mapping, and navigation were organized as ROS 2 nodes.
 
-LiDAR and depth sensing were added to support obstacle detection and indoor navigation.
+## 5. Architecture split
 
-### Challenge: High depth-camera processing load
+Heavy navigation and visualization workloads were moved to a laptop/workstation, while hardware-facing and safety-relevant processes remained on the robot.
 
-**Issue:** Full-resolution depth processing is expensive on a Jetson Nano.
+## 6. Network design
 
-**Response:** The design reduces depth information to a navigation-focused scan representation and limits edge processing to safety-relevant tasks.
+Zenoh-based ROS 2 routing over an encrypted private network was selected for cross-network communication. Real endpoints and credentials are excluded from the public repository.
 
-## 4. ROS 2 Communication and QoS
+## 7. Safety and testing
 
-Sensor drivers, odometry, command topics, and safety topics were connected through ROS 2.
+The design includes local command filtering, watchdogs, timeouts, emergency-stop behavior, and controlled testing before any UV-C integration.
 
-### Challenge: QoS mismatch and silent data loss
+## 8. Current focus
 
-**Issue:** Sensor streams and control topics have different reliability and latency requirements.
-
-**Response:** The system defines explicit reliability policies and checks topic compatibility rather than relying on defaults.
-
-## 5. Two-Layer Compute Split
-
-### Challenge: Jetson Nano resource limits
-
-**Issue:** Running drivers, depth processing, SLAM, Nav2, EKF, and RViz on one 4 GB edge computer creates CPU and memory pressure.
-
-**Response:** Hardware-facing and safety nodes remain onboard, while SLAM, localization, planning, and visualization run on a remote workstation.
-
-## 6. Remote ROS 2 Transport
-
-### Challenge: ROS 2 discovery across different networks
-
-**Issue:** Default discovery is not designed for arbitrary VPN and NAT environments.
-
-**Response:** The architecture uses Zenoh routing over a private encrypted network and pins compatible middleware versions.
-
-## 7. Fail-Safe Behavior
-
-### Challenge: Safe operation during network loss
-
-**Issue:** A remote planner must not be a single point of failure for stopping the robot.
-
-**Response:** Final command gating, heartbeat checks, command timeouts, and embedded watchdog behavior remain local to the robot.
-
-## 8. Documentation Control
-
-### Challenge: Roadmap claims can exceed demonstrated capability
-
-**Issue:** The project vision includes dual robots, AI risk scoring, and multimodal disinfection, while the current prototype primarily demonstrates the navigation platform.
-
-**Response:** Public documentation labels every feature as implemented, under development, planned, or awaiting validation.
+The next engineering stage is controlled integration, measurable navigation testing, human-safety validation, and clear separation between demonstrated and planned capabilities.
